@@ -1,0 +1,64 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: pifpaf
+      POSTGRES_USER: pifpaf
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-pifpaf_dev}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./server/db/init.sql:/docker-entrypoint-initdb.d/001-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pifpaf -d pifpaf"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+  server:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    environment:
+      NODE_ENV: production
+      SECURE_COOKIES: ${SECURE_COOKIES:-false}
+      PORT: 3001
+      CLIENT_ORIGIN: ${PUBLIC_ORIGIN:-http://localhost:8080}
+      PGHOST: db
+      PGPORT: 5432
+      PGUSER: pifpaf
+      PGPASSWORD: ${POSTGRES_PASSWORD:-pifpaf_dev}
+      PGDATABASE: pifpaf
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: ${JWT_SECRET:?Configure JWT_SECRET in .env}
+      JWT_TTL: 12h
+      TURN_TIMEOUT_SECONDS: ${TURN_TIMEOUT_SECONDS:-30}
+      RECONNECT_GRACE_SECONDS: 45
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  web:
+    build:
+      context: .
+      dockerfile: client/Dockerfile
+    ports:
+      - "8080:8080"
+    depends_on:
+      - server
+
+volumes:
+  postgres_data:
+  redis_data:

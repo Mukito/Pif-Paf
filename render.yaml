@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: pif-paf-online
+    runtime: docker
+    plan: 0.5c-512mb
+    region: ohio
+    dockerfilePath: ./server/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "10000"
+      - key: SECURE_COOKIES
+        value: "true"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: pif-paf-db
+          property: connectionString
+databases:
+  - name: pif-paf-db
+    plan: 0.5c-1g
+    region: ohio
+    databaseName: pifpaf
+    user: pifpaf
+    ipAllowList: []
