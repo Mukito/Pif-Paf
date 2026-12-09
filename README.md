@@ -1,4 +1,8 @@
 # Baralho — Pif Paf online
+### Imagem 
+<img width="1901" height="938" alt="image" src="https://github.com/user-attachments/assets/77ac71b7-036b-407e-8bff-81096cd89b36" />
+
+
 
 Aplicação multiplayer de Pif Paf em português. O servidor controla as cartas, a ordem da partida e a validação de cada ação; o navegador recebe uma projeção do estado filtrada por jogador.
 
