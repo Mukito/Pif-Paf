@@ -2,7 +2,7 @@ services:
   - type: web
     name: pif-paf-online
     runtime: docker
-    plan: 0.5c-512mb
+    plan: free
     region: ohio
     dockerfilePath: ./server/Dockerfile
     dockerContext: .
@@ -22,7 +22,7 @@ services:
           property: connectionString
 databases:
   - name: pif-paf-db
-    plan: 0.5c-1g
+    plan: free
     region: ohio
     databaseName: pifpaf
     user: pifpaf
